@@ -1,0 +1,113 @@
+{
+  "nota": "Cifras agregadas. Grupos con menos de 5 personas se ocultan.",
+  "participacion": {
+    "A": 129,
+    "B": 94,
+    "C": 68
+  },
+  "indice_por_grupo": {
+    "A": {
+      "n": 128,
+      "mediana": 1.33,
+      "q1": 1.0,
+      "q3": 1.83
+    },
+    "B": {
+      "n": 92,
+      "mediana": 1.33,
+      "q1": 1.0,
+      "q3": 1.83
+    },
+    "C": {
+      "n": 67,
+      "mediana": 1.67,
+      "q1": 1.33,
+      "q3": 2.0
+    }
+  },
+  "comparaciones": [
+    {
+      "comparacion": "A vs B",
+      "p": 0.6812
+    },
+    {
+      "comparacion": "B vs C",
+      "p": 0.0016
+    },
+    {
+      "comparacion": "A vs C",
+      "p": 0.0021
+    }
+  ],
+  "correlacion_items_indice": {
+    "pares_1": {
+      "pares_1": 1.0,
+      "pares_2": 0.53,
+      "entorno_1": 0.05,
+      "riesgo_1": 0.09
+    },
+    "pares_2": {
+      "pares_1": 0.53,
+      "pares_2": 1.0,
+      "entorno_1": 0.07,
+      "riesgo_1": 0.02
+    },
+    "entorno_1": {
+      "pares_1": 0.05,
+      "pares_2": 0.07,
+      "entorno_1": 1.0,
+      "riesgo_1": 0.27
+    },
+    "riesgo_1": {
+      "pares_1": 0.09,
+      "pares_2": 0.02,
+      "entorno_1": 0.27,
+      "riesgo_1": 1.0
+    }
+  },
+  "ausentismo_por_grupo": [
+    {
+      "grupo": "A",
+      "n": 125,
+      "porc_con_falta": 30.4
+    },
+    {
+      "grupo": "B",
+      "n": 91,
+      "porc_con_falta": 25.3
+    },
+    {
+      "grupo": "C",
+      "n": 62,
+      "porc_con_falta": 43.5
+    }
+  ],
+  "modelo_sustancias": {
+    "tipo": "Árbol de regresión, validación cruzada 5 pliegues",
+    "n_usadas": 259,
+    "linea_base_r2": -0.162,
+    "arbol_r2": -0.039,
+    "veredicto": "No predictivo: R² negativo, peor que predecir la mediana"
+  },
+  "control_BC": {
+    "n": 127,
+    "r2_nucleo": -0.147,
+    "r2_nucleo_mas_BC": -0.179,
+    "p_permutacion": 0.124,
+    "veredicto": "Las preguntas de B y C no mejoran la predicción"
+  },
+  "modelo_ausentismo": {
+    "tipo": "Árbol de clasificación; objetivo: al menos 1 falta en el último mes",
+    "n_usadas": 253,
+    "prevalencia_pct": 31.2,
+    "auc_arbol": 0.619,
+    "auc_linea_base": 0.5,
+    "p_permutacion": 0.005,
+    "advertencias": [
+      "Ausentismo autoreportado, no registro escolar",
+      "AUC modesto: acierta algo más que el azar",
+      "No sirve para decidir sobre un estudiante concreto"
+    ],
+    "veredicto": "Señal débil: útil para describir factores, no como alerta individual"
+  }
+}

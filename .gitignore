@@ -1,0 +1,14 @@
+# Datos reales: nunca al repositorio
+data/raw/
+data/processed/*.csv
+data/processed/*.txt
+data/processed/*.json
+!data/processed/resumen_publico.json
+
+# Python
+*.pyc
+__pycache__/
+.venv/
+
+# Foto personal: solo en la computadora, nunca al repositorio
+static/avatar.*

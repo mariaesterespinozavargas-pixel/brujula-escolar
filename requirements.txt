@@ -1,0 +1,4 @@
+# Lo que necesita el panel (Streamlit Community Cloud instala esto)
+streamlit>=1.50
+pandas>=2.0
+plotly>=5.20

@@ -1,0 +1,6 @@
+# Solo para volver a generar los datos simulados en la computadora:
+#   pip install -r requirements-analisis.txt
+#   python src/simulacion.py
+-r requirements.txt
+numpy>=1.26
+scikit-learn>=1.4
