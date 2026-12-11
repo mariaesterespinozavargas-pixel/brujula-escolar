@@ -93,6 +93,12 @@ h1, h2, h3 {{color: {TEXTO};}}
   border-radius:12px; padding:1rem 1.2rem; margin-bottom:.7rem; color:#C3CADB; line-height:1.55;}}
 .decision b {{color:{TEXTO};}}
 hr {{border-color: {BORDE};}}
+/* Tablet o ventana angosta: las columnas pasan a 2 por fila para que las cifras no se partan */
+@media (max-width: 1180px) {{
+  div[data-testid="stHorizontalBlock"] {{flex-wrap: wrap; row-gap: 1rem;}}
+  div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{min-width: calc(50% - 1rem) !important;}}
+}}
+.kpi-valor {{white-space: nowrap;}}
 @media (max-width: 760px) {{
   .titulo {{font-size: 1.9rem;}}
   .kpi-valor {{font-size: 1.6rem;}}
