@@ -11,11 +11,12 @@ secundaria, para orientar la prevención.
 | Datos reales | Encuesta anónima, solo cifras agregadas (grupos de 5 o más personas) | `data/processed/resumen_publico.json` |
 | Datos simulados | Registros generados por computadora; **no son de estudiantes** | `data/simulado/` (creados por `src/simulacion.py`) |
 
-La demostración simulada aplica el mismo método (índice de riesgo, árboles de decisión,
-validación cruzada y prueba de control por permutación) para mostrar que, con datos suficientes,
-el sistema encuentra patrones y permite comparar estrategias de prevención.
+La demostración simulada compara modelos (árbol de decisión, regresión lineal y logística, gradient
+boosting y bosque aleatorio) con validación cruzada y prueba de control. Tiene dos escenarios:
+**optimista** (modelo preciso: 80 % de acierto en el nivel de riesgo) y **prudente** (efectos
+pequeños, usado para calcular cuántos datos reales hacen falta).
 
-**Cantidad de datos simulados: 1 200.** Para reemplazarlos por datos reales, ver
+**Cantidad de datos simulados: 1 200. Datos reales necesarios: mínimo 500, recomendado 1 200.** Para reemplazarlos por datos reales, ver
 [`docs/REEMPLAZAR_CON_DATOS_REALES.md`](docs/REEMPLAZAR_CON_DATOS_REALES.md).
 
 ## Ejecutar en local
@@ -25,7 +26,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Para volver a generar los datos simulados (tarda unos 3 minutos):
+Para volver a generar los datos simulados (tarda unos 10 minutos):
 
 ```bash
 pip install -r requirements-analisis.txt

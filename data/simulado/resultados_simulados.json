@@ -7,6 +7,10 @@
     "medio": 1.75,
     "alto": 2.5
   },
+  "objetivos": {
+    "potencia": 0.8,
+    "precision": 0.9
+  },
   "supuestos": {
     "Apoyo familiar": -0.4,
     "Supervisión familiar": -0.35,
@@ -18,313 +22,650 @@
     "Ausentismo": 0.3,
     "Edad": 0.25
   },
-  "curva_potencia": [
-    {
-      "n": 100,
-      "potencia": 0.2,
-      "r2_medio": -0.1257037067059857,
-      "r2_p10": -0.2771050212964694,
-      "r2_p90": 0.012612770560487119
-    },
-    {
-      "n": 200,
-      "potencia": 0.45,
-      "r2_medio": -0.017811099198185115,
-      "r2_p10": -0.12258012079243673,
-      "r2_p90": 0.08870464434406641
-    },
-    {
-      "n": 291,
-      "potencia": 0.55,
-      "r2_medio": 0.0160209563205878,
-      "r2_p10": -0.06669467534435948,
-      "r2_p90": 0.12160562223523465
-    },
-    {
-      "n": 500,
-      "potencia": 0.9,
-      "r2_medio": 0.05974398387476174,
-      "r2_p10": -0.0007450996887188653,
-      "r2_p90": 0.1473904170365067
-    },
-    {
-      "n": 800,
-      "potencia": 1.0,
-      "r2_medio": 0.08911587409521096,
-      "r2_p10": 0.045297056890491294,
-      "r2_p90": 0.14174890805538212
-    },
-    {
-      "n": 1200,
-      "potencia": 1.0,
-      "r2_medio": 0.10622202492415081,
-      "r2_p10": 0.07402449776734271,
-      "r2_p90": 0.15125323995403722
-    },
-    {
-      "n": 2000,
-      "potencia": 1.0,
-      "r2_medio": 0.12249734403337087,
-      "r2_p10": 0.09922452075278335,
-      "r2_p90": 0.14889118128719178
-    }
-  ],
-  "regresion": {
-    "r2_linea_base": -0.058,
-    "r2_arbol": 0.071,
-    "r2_control_medio": -0.051,
-    "r2_control_max": -0.01,
-    "p_control": 0.005,
-    "permutaciones": 200
-  },
-  "clasificacion": {
-    "modelo": "Bosque aleatorio (300 árboles), validación cruzada estratificada de 5 pliegues",
-    "exactitud_balanceada": 0.49,
-    "exactitud_balanceada_azar": 0.342,
-    "niveles": [
-      "Bajo",
-      "Medio",
-      "Alto"
-    ],
-    "matriz_pct": [
-      [
-        64.5,
-        19.9,
-        15.6
+  "escenarios_sim": {
+    "optimista": {
+      "titulo": "Optimista: la encuesta capta bien el riesgo",
+      "ruido_latente": 0.3,
+      "ruido_item": 0.22,
+      "curva": [
+        {
+          "n": 100,
+          "potencia": 1.0,
+          "r2_lineal": 0.6903794016387799,
+          "r2_boosting": 0.5479947000651807
+        },
+        {
+          "n": 200,
+          "potencia": 1.0,
+          "r2_lineal": 0.7394349776960748,
+          "r2_boosting": 0.6464569486297129
+        },
+        {
+          "n": 291,
+          "potencia": 1.0,
+          "r2_lineal": 0.7540094694272411,
+          "r2_boosting": 0.6751856823176706
+        },
+        {
+          "n": 500,
+          "potencia": 1.0,
+          "r2_lineal": 0.7644374335919066,
+          "r2_boosting": 0.7166855833883946
+        },
+        {
+          "n": 800,
+          "potencia": 1.0,
+          "r2_lineal": 0.7722050589461225,
+          "r2_boosting": 0.7402294628278983
+        },
+        {
+          "n": 1200,
+          "potencia": 1.0,
+          "r2_lineal": 0.7732473778600911,
+          "r2_boosting": 0.742401459260553
+        },
+        {
+          "n": 2000,
+          "potencia": 1.0,
+          "r2_lineal": 0.7760631380185332,
+          "r2_boosting": 0.753970550003156
+        }
       ],
-      [
-        40.2,
-        25.6,
-        34.2
+      "n_necesario": {
+        "n": 200,
+        "r2_max": 0.776
+      },
+      "regresion": {
+        "r2_por_modelo": {
+          "Predecir la mediana": -0.06,
+          "Árbol de decisión": 0.337,
+          "Regresión lineal": 0.778,
+          "Gradient boosting": 0.743
+        },
+        "mejor": "Regresión lineal",
+        "r2_mejor": 0.778,
+        "mae_mejor": 0.26,
+        "r2_control_max": -0.001,
+        "p_control": 0.0099,
+        "permutaciones": 100
+      },
+      "clasificacion": {
+        "exactitud_por_modelo": {
+          "Bosque aleatorio": 0.693,
+          "Regresión logística": 0.796
+        },
+        "mejor": "Regresión logística",
+        "exactitud_balanceada": 0.796,
+        "exactitud_balanceada_azar": 0.341,
+        "recall_alto": 0.852,
+        "niveles": [
+          "Bajo",
+          "Medio",
+          "Alto"
+        ],
+        "matriz_n": [
+          [
+            425,
+            94,
+            1
+          ],
+          [
+            71,
+            342,
+            64
+          ],
+          [
+            0,
+            30,
+            173
+          ]
+        ],
+        "matriz_pct": [
+          [
+            81.7,
+            18.1,
+            0.2
+          ],
+          [
+            14.9,
+            71.7,
+            13.4
+          ],
+          [
+            0.0,
+            14.8,
+            85.2
+          ]
+        ]
+      },
+      "importancia": [
+        {
+          "variable": "familia_1",
+          "nombre": "Apoyo familiar",
+          "importancia": 0.2009,
+          "sd": 0.0096
+        },
+        {
+          "variable": "familia_2",
+          "nombre": "Supervisión familiar",
+          "importancia": 0.1686,
+          "sd": 0.0093
+        },
+        {
+          "variable": "clima_1",
+          "nombre": "Pertenencia al colegio",
+          "importancia": 0.1446,
+          "sd": 0.009
+        },
+        {
+          "variable": "ausentismo",
+          "nombre": "Ausentismo",
+          "importancia": 0.1192,
+          "sd": 0.0102
+        },
+        {
+          "variable": "edad",
+          "nombre": "Edad",
+          "importancia": 0.1161,
+          "sd": 0.0099
+        },
+        {
+          "variable": "bienest_1",
+          "nombre": "Bienestar emocional",
+          "importancia": 0.0828,
+          "sd": 0.0072
+        },
+        {
+          "variable": "clima_2",
+          "nombre": "Relación con docentes",
+          "importancia": 0.0301,
+          "sd": 0.0063
+        },
+        {
+          "variable": "bienest_2",
+          "nombre": "Autoestima",
+          "importancia": 0.0243,
+          "sd": 0.0064
+        },
+        {
+          "variable": "act_religioso",
+          "nombre": "Grupo religioso",
+          "importancia": 0.0172,
+          "sd": 0.0041
+        },
+        {
+          "variable": "act_arte",
+          "nombre": "Arte o música",
+          "importancia": 0.0167,
+          "sd": 0.0055
+        },
+        {
+          "variable": "act_voluntariado",
+          "nombre": "Voluntariado",
+          "importancia": 0.0164,
+          "sd": 0.0035
+        },
+        {
+          "variable": "act_deporte",
+          "nombre": "Deporte",
+          "importancia": 0.0135,
+          "sd": 0.0045
+        }
       ],
-      [
-        16.5,
-        26.6,
-        56.8
-      ]
-    ],
-    "matriz_n": [
-      [
-        437,
-        135,
-        106
+      "patrones": {
+        "apoyo_familiar": [
+          {
+            "categoria": "1",
+            "pct_alto": 52.8,
+            "n": 36
+          },
+          {
+            "categoria": "2",
+            "pct_alto": 34.2,
+            "n": 225
+          },
+          {
+            "categoria": "3",
+            "pct_alto": 16.3,
+            "n": 529
+          },
+          {
+            "categoria": "4",
+            "pct_alto": 5.1,
+            "n": 410
+          }
+        ],
+        "pertenencia": [
+          {
+            "categoria": "1",
+            "pct_alto": 42.9,
+            "n": 56
+          },
+          {
+            "categoria": "2",
+            "pct_alto": 27.8,
+            "n": 320
+          },
+          {
+            "categoria": "3",
+            "pct_alto": 13.8,
+            "n": 542
+          },
+          {
+            "categoria": "4",
+            "pct_alto": 5.3,
+            "n": 282
+          }
+        ],
+        "actividades": [
+          {
+            "categoria": "Ninguna",
+            "pct_alto": 24.5,
+            "n": 327
+          },
+          {
+            "categoria": "Una",
+            "pct_alto": 16.3,
+            "n": 533
+          },
+          {
+            "categoria": "Dos o más",
+            "pct_alto": 10.6,
+            "n": 340
+          }
+        ]
+      },
+      "escenarios": [
+        {
+          "nombre": "Situación actual",
+          "descripcion": "Sin cambios",
+          "pct": {
+            "A": 9.5,
+            "B": 18.9,
+            "C": 27.4,
+            "Total": 16.9
+          }
+        },
+        {
+          "nombre": "Talleres para familias",
+          "descripcion": "Apoyo y supervisión familiar +1 punto",
+          "pct": {
+            "A": 1.5,
+            "B": 4.3,
+            "C": 6.6,
+            "Total": 3.6
+          }
+        },
+        {
+          "nombre": "Clima escolar",
+          "descripcion": "Pertenencia y relación con docentes +1 punto",
+          "pct": {
+            "A": 3.7,
+            "B": 8.7,
+            "C": 12.9,
+            "Total": 7.6
+          }
+        },
+        {
+          "nombre": "Actividades extracurriculares",
+          "descripcion": "Quien no participa en nada, se suma a una",
+          "pct": {
+            "A": 8.1,
+            "B": 16.8,
+            "C": 25.1,
+            "Total": 15.0
+          }
+        },
+        {
+          "nombre": "Estrategia combinada",
+          "descripcion": "Las tres medidas a la vez",
+          "pct": {
+            "A": 0.1,
+            "B": 0.7,
+            "C": 2.0,
+            "Total": 0.8
+          }
+        }
       ],
-      [
-        154,
-        98,
-        131
+      "distribucion_niveles": {
+        "A": {
+          "Bajo": 294,
+          "Medio": 184,
+          "Alto": 50
+        },
+        "B": {
+          "Bajo": 144,
+          "Medio": 158,
+          "Alto": 69
+        },
+        "C": {
+          "Bajo": 82,
+          "Medio": 135,
+          "Alto": 84
+        }
+      }
+    },
+    "prudente": {
+      "titulo": "Prudente: efectos pequeños, como sugieren los datos reales",
+      "ruido_latente": 2.0,
+      "ruido_item": 0.6,
+      "curva": [
+        {
+          "n": 100,
+          "potencia": 0.1,
+          "r2_lineal": -0.13719959259540673,
+          "r2_boosting": -0.3946313461375631
+        },
+        {
+          "n": 200,
+          "potencia": 0.35,
+          "r2_lineal": -0.039093510512555364,
+          "r2_boosting": -0.2215517105597764
+        },
+        {
+          "n": 291,
+          "potencia": 0.75,
+          "r2_lineal": 0.0326604492442263,
+          "r2_boosting": -0.08300285929195753
+        },
+        {
+          "n": 500,
+          "potencia": 1.0,
+          "r2_lineal": 0.0687115243741879,
+          "r2_boosting": -0.005798789077404809
+        },
+        {
+          "n": 800,
+          "potencia": 1.0,
+          "r2_lineal": 0.08245684026519808,
+          "r2_boosting": 0.03524130250226458
+        },
+        {
+          "n": 1200,
+          "potencia": 1.0,
+          "r2_lineal": 0.09515321351081071,
+          "r2_boosting": 0.06058736170801153
+        },
+        {
+          "n": 2000,
+          "potencia": 1.0,
+          "r2_lineal": 0.09854453115870467,
+          "r2_boosting": 0.07777402170329388
+        }
       ],
-      [
-        23,
-        37,
-        79
-      ]
-    ]
-  },
-  "importancia": [
-    {
-      "variable": "familia_1",
-      "nombre": "Apoyo familiar",
-      "importancia": 0.0933,
-      "sd": 0.0105
-    },
-    {
-      "variable": "edad",
-      "nombre": "Edad",
-      "importancia": 0.0743,
-      "sd": 0.0103
-    },
-    {
-      "variable": "familia_2",
-      "nombre": "Supervisión familiar",
-      "importancia": 0.0693,
-      "sd": 0.0129
-    },
-    {
-      "variable": "clima_1",
-      "nombre": "Pertenencia al colegio",
-      "importancia": 0.0617,
-      "sd": 0.0079
-    },
-    {
-      "variable": "bienest_1",
-      "nombre": "Bienestar emocional",
-      "importancia": 0.0574,
-      "sd": 0.007
-    },
-    {
-      "variable": "ausentismo",
-      "nombre": "Ausentismo",
-      "importancia": 0.0387,
-      "sd": 0.0036
-    },
-    {
-      "variable": "clima_2",
-      "nombre": "Relación con docentes",
-      "importancia": 0.0311,
-      "sd": 0.0057
-    },
-    {
-      "variable": "act_deporte",
-      "nombre": "Deporte",
-      "importancia": 0.0266,
-      "sd": 0.0071
-    },
-    {
-      "variable": "bienest_2",
-      "nombre": "Autoestima",
-      "importancia": 0.0201,
-      "sd": 0.0062
-    },
-    {
-      "variable": "act_arte",
-      "nombre": "Arte o música",
-      "importancia": 0.0157,
-      "sd": 0.0055
-    },
-    {
-      "variable": "act_religioso",
-      "nombre": "Grupo religioso",
-      "importancia": 0.0093,
-      "sd": 0.0047
-    },
-    {
-      "variable": "act_voluntariado",
-      "nombre": "Voluntariado",
-      "importancia": 0.001,
-      "sd": 0.002
-    }
-  ],
-  "patrones": {
-    "apoyo_familiar": [
-      {
-        "categoria": "1",
-        "pct_alto": 30.6,
-        "n": 36
+      "n_necesario": {
+        "n": 1200,
+        "r2_max": 0.099
       },
-      {
-        "categoria": "2",
-        "pct_alto": 21.8,
-        "n": 225
+      "regresion": {
+        "r2_por_modelo": {
+          "Predecir la mediana": -0.032,
+          "Árbol de decisión": -0.031,
+          "Regresión lineal": 0.062,
+          "Gradient boosting": 0.018
+        },
+        "mejor": "Regresión lineal",
+        "r2_mejor": 0.062,
+        "mae_mejor": 0.538,
+        "r2_control_max": 0.008,
+        "p_control": 0.0099,
+        "permutaciones": 100
       },
-      {
-        "categoria": "3",
-        "pct_alto": 10.8,
-        "n": 529
+      "clasificacion": {
+        "exactitud_por_modelo": {
+          "Bosque aleatorio": 0.404,
+          "Regresión logística": 0.415
+        },
+        "mejor": "Regresión logística",
+        "exactitud_balanceada": 0.415,
+        "exactitud_balanceada_azar": 0.351,
+        "recall_alto": 0.469,
+        "niveles": [
+          "Bajo",
+          "Medio",
+          "Alto"
+        ],
+        "matriz_n": [
+          [
+            282,
+            131,
+            135
+          ],
+          [
+            139,
+            100,
+            142
+          ],
+          [
+            87,
+            57,
+            127
+          ]
+        ],
+        "matriz_pct": [
+          [
+            51.5,
+            23.9,
+            24.6
+          ],
+          [
+            36.5,
+            26.2,
+            37.3
+          ],
+          [
+            32.1,
+            21.0,
+            46.9
+          ]
+        ]
       },
-      {
-        "categoria": "4",
-        "pct_alto": 5.4,
-        "n": 410
-      }
-    ],
-    "pertenencia": [
-      {
-        "categoria": "1",
-        "pct_alto": 28.6,
-        "n": 56
+      "importancia": [
+        {
+          "variable": "familia_1",
+          "nombre": "Apoyo familiar",
+          "importancia": 0.0188,
+          "sd": 0.0109
+        },
+        {
+          "variable": "act_deporte",
+          "nombre": "Deporte",
+          "importancia": 0.0132,
+          "sd": 0.0092
+        },
+        {
+          "variable": "clima_1",
+          "nombre": "Pertenencia al colegio",
+          "importancia": 0.0113,
+          "sd": 0.0065
+        },
+        {
+          "variable": "familia_2",
+          "nombre": "Supervisión familiar",
+          "importancia": 0.0112,
+          "sd": 0.0054
+        },
+        {
+          "variable": "edad",
+          "nombre": "Edad",
+          "importancia": 0.0111,
+          "sd": 0.008
+        },
+        {
+          "variable": "bienest_2",
+          "nombre": "Autoestima",
+          "importancia": 0.0055,
+          "sd": 0.0062
+        },
+        {
+          "variable": "bienest_1",
+          "nombre": "Bienestar emocional",
+          "importancia": 0.003,
+          "sd": 0.0064
+        },
+        {
+          "variable": "clima_2",
+          "nombre": "Relación con docentes",
+          "importancia": 0.0023,
+          "sd": 0.0048
+        },
+        {
+          "variable": "act_voluntariado",
+          "nombre": "Voluntariado",
+          "importancia": 0.0008,
+          "sd": 0.0049
+        },
+        {
+          "variable": "ausentismo",
+          "nombre": "Ausentismo",
+          "importancia": 0.0007,
+          "sd": 0.0047
+        },
+        {
+          "variable": "act_arte",
+          "nombre": "Arte o música",
+          "importancia": -0.0022,
+          "sd": 0.0014
+        },
+        {
+          "variable": "act_religioso",
+          "nombre": "Grupo religioso",
+          "importancia": -0.0034,
+          "sd": 0.0033
+        }
+      ],
+      "patrones": {
+        "apoyo_familiar": [
+          {
+            "categoria": "1",
+            "pct_alto": 30.6,
+            "n": 36
+          },
+          {
+            "categoria": "2",
+            "pct_alto": 29.3,
+            "n": 225
+          },
+          {
+            "categoria": "3",
+            "pct_alto": 22.9,
+            "n": 529
+          },
+          {
+            "categoria": "4",
+            "pct_alto": 17.8,
+            "n": 410
+          }
+        ],
+        "pertenencia": [
+          {
+            "categoria": "1",
+            "pct_alto": 35.7,
+            "n": 56
+          },
+          {
+            "categoria": "2",
+            "pct_alto": 26.9,
+            "n": 320
+          },
+          {
+            "categoria": "3",
+            "pct_alto": 21.6,
+            "n": 542
+          },
+          {
+            "categoria": "4",
+            "pct_alto": 17.0,
+            "n": 282
+          }
+        ],
+        "actividades": [
+          {
+            "categoria": "Ninguna",
+            "pct_alto": 26.3,
+            "n": 327
+          },
+          {
+            "categoria": "Una",
+            "pct_alto": 22.3,
+            "n": 533
+          },
+          {
+            "categoria": "Dos o más",
+            "pct_alto": 19.4,
+            "n": 340
+          }
+        ]
       },
-      {
-        "categoria": "2",
-        "pct_alto": 15.9,
-        "n": 320
-      },
-      {
-        "categoria": "3",
-        "pct_alto": 10.3,
-        "n": 542
-      },
-      {
-        "categoria": "4",
-        "pct_alto": 5.7,
-        "n": 282
+      "escenarios": [
+        {
+          "nombre": "Situación actual",
+          "descripcion": "Sin cambios",
+          "pct": {
+            "A": 18.5,
+            "B": 23.6,
+            "C": 28.5,
+            "Total": 22.6
+          }
+        },
+        {
+          "nombre": "Talleres para familias",
+          "descripcion": "Apoyo y supervisión familiar +1 punto",
+          "pct": {
+            "A": 12.1,
+            "B": 16.3,
+            "C": 20.0,
+            "Total": 15.4
+          }
+        },
+        {
+          "nombre": "Clima escolar",
+          "descripcion": "Pertenencia y relación con docentes +1 punto",
+          "pct": {
+            "A": 14.7,
+            "B": 19.0,
+            "C": 23.4,
+            "Total": 18.2
+          }
+        },
+        {
+          "nombre": "Actividades extracurriculares",
+          "descripcion": "Quien no participa en nada, se suma a una",
+          "pct": {
+            "A": 17.0,
+            "B": 21.6,
+            "C": 26.7,
+            "Total": 20.8
+          }
+        },
+        {
+          "nombre": "Estrategia combinada",
+          "descripcion": "Las tres medidas a la vez",
+          "pct": {
+            "A": 8.4,
+            "B": 11.3,
+            "C": 14.6,
+            "Total": 10.9
+          }
+        }
+      ],
+      "distribucion_niveles": {
+        "A": {
+          "Bajo": 275,
+          "Medio": 153,
+          "Alto": 100
+        },
+        "B": {
+          "Bajo": 166,
+          "Medio": 122,
+          "Alto": 83
+        },
+        "C": {
+          "Bajo": 107,
+          "Medio": 106,
+          "Alto": 88
+        }
       }
-    ],
-    "actividades": [
-      {
-        "categoria": "Ninguna",
-        "pct_alto": 16.2,
-        "n": 327
-      },
-      {
-        "categoria": "Una",
-        "pct_alto": 10.5,
-        "n": 533
-      },
-      {
-        "categoria": "Dos o más",
-        "pct_alto": 8.8,
-        "n": 340
-      }
-    ]
-  },
-  "escenarios": [
-    {
-      "nombre": "Situación actual",
-      "descripcion": "Sin cambios",
-      "pct": {
-        "A": 8.8,
-        "B": 12.1,
-        "C": 15.6,
-        "Total": 11.6
-      }
-    },
-    {
-      "nombre": "Talleres para familias",
-      "descripcion": "Apoyo y supervisión familiar +1 punto",
-      "pct": {
-        "A": 4.8,
-        "B": 7.4,
-        "C": 10.5,
-        "Total": 7.1
-      }
-    },
-    {
-      "nombre": "Clima escolar",
-      "descripcion": "Pertenencia y relación con docentes +1 punto",
-      "pct": {
-        "A": 6.8,
-        "B": 9.4,
-        "C": 12.8,
-        "Total": 9.1
-      }
-    },
-    {
-      "nombre": "Actividades extracurriculares",
-      "descripcion": "Quien no participa en nada, se suma a una",
-      "pct": {
-        "A": 8.6,
-        "B": 11.3,
-        "C": 14.8,
-        "Total": 11.0
-      }
-    },
-    {
-      "nombre": "Estrategia combinada",
-      "descripcion": "Las tres medidas a la vez",
-      "pct": {
-        "A": 3.4,
-        "B": 5.2,
-        "C": 8.2,
-        "Total": 5.1
-      }
-    }
-  ],
-  "distribucion_niveles": {
-    "A": {
-      "Bajo": 346,
-      "Medio": 144,
-      "Alto": 38
-    },
-    "B": {
-      "Bajo": 202,
-      "Medio": 125,
-      "Alto": 44
-    },
-    "C": {
-      "Bajo": 130,
-      "Medio": 114,
-      "Alto": 57
     }
   }
 }

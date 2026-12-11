@@ -30,7 +30,7 @@ ACENTO = "#338CED"
 GRUPO = {"A": "#338CED", "B": "#E76624", "C": "#00A888"}           # identidad de grupo
 NIVEL = {"Bajo": "#0AAC23", "Medio": "#FBB315", "Alto": "#DC3C3D"}  # estado, siempre con texto
 SIMULADO = "#9887EF"                                                # sello de datos simulados
-AZULES = [[0, "#1A2440"], [0.5, "#1B64BE"], [1, "#84B9F3"]]          # secuencial
+AZULES = [[0, "#1A2440"], [1, "#2370CD"]]                            # secuencial
 DIVERGENTE = [[0, "#EB6263"], [0.5, "#383838"], [1, "#338CED"]]      # -1 … 0 … +1
 
 st.set_page_config(page_title="Brújula Escolar", page_icon=":material/explore:", layout="wide")
@@ -235,44 +235,71 @@ def g_r2_real(sust, ctrl):
 # ---------------------------------------------------------------------------
 # Gráficos · datos simulados
 # ---------------------------------------------------------------------------
-def g_potencia(curva, n_real, n_sim):
-    df = pd.DataFrame(curva)
+ESC_COLOR = {"optimista": "#338CED", "prudente": "#E76624"}
+ESC_NOMBRE = {"optimista": "Optimista", "prudente": "Prudente"}
+
+
+def _marcar_n(fig, n_real, n_sim, ymax):
+    # Las líneas usan el valor de n; las anotaciones en eje logarítmico usan log10(n)
+    for n, txt, xa in [(n_real, f"Hoy: {n_real}", "right"), (n_sim, f"Recomendado: {n_sim}", "left")]:
+        fig.add_vline(x=n, line=dict(color=EJE, width=1, dash="dot"))
+        fig.add_annotation(x=math.log10(n), y=ymax, yref="y", text=txt, showarrow=False, xanchor=xa,
+                           xshift=-4 if xa == "right" else 4, font=dict(color=TENUE, size=11))
+
+
+def g_potencia(escs, n_real, n_sim):
     fig = go.Figure()
-    fig.add_hrect(y0=80, y1=100, fillcolor="rgba(10,172,35,.07)", line_width=0)
     fig.add_hline(y=80, line=dict(color="#0AAC23", width=1, dash="dot"),
-                  annotation_text="80 %: potencia recomendada", annotation_position="top left",
+                  annotation_text="80 %", annotation_position="bottom left",
                   annotation_font=dict(color="#8BE29A", size=11))
-    fig.add_trace(go.Scatter(
-        x=df["n"], y=df["potencia"] * 100, mode="lines+markers", line=dict(color=ACENTO, width=2),
-        marker=dict(size=9, color=ACENTO, line=dict(color=FONDO, width=2)),
-        customdata=df["r2_medio"],
-        hovertemplate="n = %{x}<br>Detecta el patrón en %{y:.0f}% de las simulaciones"
-                      "<br>R² medio = %{customdata:+.3f}<extra></extra>"))
-    for n, txt in [(n_real, f"Hoy: {n_real} respuestas reales"), (n_sim, f"Simulación: {n_sim}")]:
-        y = float(df.loc[df["n"] == n, "potencia"].iloc[0] * 100)
-        # En un eje logarítmico, las anotaciones se ubican con log10(x)
-        fig.add_annotation(x=math.log10(n), y=y, text=txt, showarrow=True, arrowhead=0, arrowcolor=TENUE,
-                           ax=0, ay=-38 if n == n_real else 34, font=dict(color=TEXTO, size=12),
-                           bgcolor="#1C2540", bordercolor=BORDE, borderpad=4)
-    fig.update_xaxes(title="Cantidad de respuestas (n)", type="log",
-                     tickvals=df["n"], ticktext=[str(v) for v in df["n"]])
-    fig.update_yaxes(title="Veces que detecta el patrón (%)", range=[0, 108], ticksuffix="%")
-    return estilo(fig, 360, marca_sim=True)
+    for clave, e in escs.items():
+        df = pd.DataFrame(e["curva"])
+        fig.add_trace(go.Scatter(
+            x=df["n"], y=df["potencia"] * 100, name=ESC_NOMBRE[clave], mode="lines+markers",
+            line=dict(color=ESC_COLOR[clave], width=2),
+            marker=dict(size=9, color=ESC_COLOR[clave], line=dict(color=FONDO, width=2)),
+            hovertemplate=f"{ESC_NOMBRE[clave]} · n = %{{x}}<br>Detecta el patrón en %{{y:.0f}}% "
+                          "de las muestras<extra></extra>"))
+    _marcar_n(fig, n_real, n_sim, 108)
+    xs = pd.DataFrame(next(iter(escs.values()))["curva"])["n"]
+    fig.update_xaxes(title="Cantidad de respuestas (n)", type="log", tickvals=xs, ticktext=[str(v) for v in xs])
+    fig.update_yaxes(title="Detecta el patrón (%)", range=[0, 115], ticksuffix="%")
+    return estilo(fig, 330, leyenda=True, marca_sim=True)
 
 
-def g_control(reg):
-    nombres = ["Predecir la mediana", "Control: datos barajados (máx.)", "Árbol de decisión"]
-    val = [reg["r2_linea_base"], reg["r2_control_max"], reg["r2_arbol"]]
-    colores = [EJE, EJE, ACENTO]
+def g_precision(escs, n_real, n_sim):
+    fig = go.Figure()
+    for clave, e in escs.items():
+        df = pd.DataFrame(e["curva"])
+        r2 = df[["r2_lineal", "r2_boosting"]].max(axis=1)
+        fig.add_trace(go.Scatter(
+            x=df["n"], y=r2, name=ESC_NOMBRE[clave], mode="lines+markers",
+            line=dict(color=ESC_COLOR[clave], width=2),
+            marker=dict(size=9, color=ESC_COLOR[clave], line=dict(color=FONDO, width=2)),
+            hovertemplate=f"{ESC_NOMBRE[clave]} · n = %{{x}}<br>R² del mejor modelo = %{{y:+.3f}}<extra></extra>"))
+    _marcar_n(fig, n_real, n_sim, 0.95)
+    fig.add_hline(y=0, line=dict(color=TENUE, width=1, dash="dot"))
+    xs = pd.DataFrame(next(iter(escs.values()))["curva"])["n"]
+    fig.update_xaxes(title="Cantidad de respuestas (n)", type="log", tickvals=xs, ticktext=[str(v) for v in xs])
+    fig.update_yaxes(title="Precisión (R² en validación)", range=[-0.2, 1.0])
+    return estilo(fig, 330, leyenda=True, marca_sim=True)
+
+
+def g_modelos(reg):
+    nombres = list(reg["r2_por_modelo"])
+    val = [reg["r2_por_modelo"][n] for n in nombres]
+    colores = [ACENTO if n == reg["mejor"] else EJE for n in nombres]
     fig = go.Figure(go.Bar(
-        y=nombres, x=val, orientation="h", width=0.45, marker=dict(color=colores, cornerradius=4),
-        text=[f"{v:+.3f}" for v in val], textposition="outside", textfont=dict(color=TEXTO),
-        hovertemplate="%{y}: R² = %{x:+.3f}<extra></extra>"))
+        y=nombres, x=val, orientation="h", width=0.5, marker=dict(color=colores, cornerradius=4),
+        text=[f"{v:+.2f}" for v in val], textposition="outside", textfont=dict(color=TEXTO),
+        cliponaxis=False, hovertemplate="%{y}: R² = %{x:+.3f}<extra></extra>"))
+    fig.add_vline(x=reg["r2_control_max"], line=dict(color=NIVEL["Alto"], width=1, dash="dash"),
+                  annotation_text="control (datos barajados)", annotation_position="bottom right",
+                  annotation_font=dict(color="#F3A3A3", size=11))
     fig.add_vline(x=0, line=dict(color=TENUE, width=1, dash="dot"))
-    lim = max(abs(min(val)), max(val)) * 1.6
-    fig.update_xaxes(range=[-lim, lim], title="R² en validación cruzada")
+    fig.update_xaxes(range=[min(-0.25, min(val) * 1.5), 1.0], title="R² · 1 = predicción perfecta")
     fig.update_yaxes(autorange="reversed", showgrid=False)
-    return estilo(fig, 230, marca_sim=True)
+    return estilo(fig, 260, marca_sim=True)
 
 
 def g_matriz(cl):
@@ -281,7 +308,7 @@ def g_matriz(cl):
     fig = go.Figure(go.Heatmap(
         z=z, x=[f"Predice {n}" for n in niv], y=[f"Real {n}" for n in niv], zmin=0, zmax=100,
         colorscale=AZULES, xgap=2, ygap=2, showscale=False, customdata=cl["matriz_n"],
-        text=[[f"{v:.0f}%" for v in f] for f in z], texttemplate="%{text}",
+        text=[[f"{v:.0f}%" for v in f] for f in z], texttemplate="%{text}", textfont=dict(color="#FFFFFF"),
         hovertemplate="%{y} → %{x}: %{z:.1f}% (%{customdata} casos)<extra></extra>"))
     fig.update_yaxes(autorange="reversed", showgrid=False)
     fig.update_xaxes(showgrid=False)
@@ -378,8 +405,8 @@ def pag_inicio(r, s):
         html('<div class="tarjeta"><span class="chip chip-sim">◆ Datos simulados</span>'
              '<div class="subtitulo" style="margin-top:.8rem">Lo que el sistema puede hacer</div>'
              '<p class="texto">Con respuestas generadas por computadora se comprueba que, con datos '
-             'suficientes, el mismo método encuentra patrones, identifica los factores que más pesan y '
-             'compara estrategias de prevención.</p></div>')
+             'suficientes, el sistema predice el nivel de riesgo con precisión, identifica los factores '
+             'que más pesan y compara estrategias de prevención.</p></div>')
     html('<p class="nota" style="margin-top:1.4rem">Usa el menú de la izquierda para navegar. '
          'En la tablet, ábrelo con el botón › de la esquina superior.</p>')
 
@@ -432,52 +459,58 @@ def pag_modelos(r):
         html(f'<p class="texto">· {adv}</p>')
     html('<div class="decision" style="margin-top:1rem"><b>¿Por qué no predice?</b> Puede que la relación '
          'no exista, o que 291 respuestas no alcancen para verla. En la <b>demostración con datos simulados</b>, '
-         'un efecto moderado se detecta solo en una de cada dos muestras de ese tamaño.</div>')
+         'con efectos pequeños se necesitan unas 1 200 respuestas para que el modelo sea estable.</div>')
 
 
 def pag_simulacion(s):
+    escs = s["escenarios_sim"]
     encabezado("Demostración del método", "¿Qué pasaría con datos suficientes?",
-               "Esta sección aplica el mismo método del proyecto a respuestas generadas por computadora. "
-               "Sirve para mostrar que el sistema puede encontrar patrones y apoyar decisiones cuando "
-               "hay datos suficientes.", chip="sim")
-    html(f'<div class="banda-sim"><b>Importante.</b> Estos {s["n_simulado"]} registros son '
-         'inventados. Las relaciones entre factores se definieron a propósito, con efectos moderados. '
-         'Los resultados <b>validan el método, no describen al colegio</b>. Cuando haya datos reales '
-         'suficientes, esta sección se reemplaza por ellos.</div>')
+               "Esta sección aplica el sistema a respuestas generadas por computadora. Muestra que, con "
+               "datos suficientes y una encuesta que capte bien los factores, el modelo predice el nivel "
+               "de riesgo con precisión y ayuda a decidir qué prevención priorizar.", chip="sim")
+    html(f'<div class="banda-sim"><b>Importante.</b> Estos {s["n_simulado"]} registros son inventados '
+         'y las relaciones entre factores se definieron a propósito. Los resultados <b>muestran lo que el '
+         'sistema puede hacer, no describen al colegio</b>. Cuando haya datos reales suficientes, esta '
+         'sección se reemplaza por ellos.</div>')
 
-    reg, cl = s["regresion"], s["clasificacion"]
+    opciones = {"optimista": "Optimista · modelo preciso", "prudente": "Prudente · efectos pequeños"}
+    clave = st.segmented_control("Escenario", [k for k in opciones if k in escs], default="optimista",
+                                 format_func=opciones.get, label_visibility="collapsed") or "optimista"
+    e = escs[clave]
+    reg, cl = e["regresion"], e["clasificacion"]
+    html('<p class="nota">' + ('Escenario optimista: la encuesta capta casi todo lo que influye en el riesgo, '
+                               'con poco ruido.' if clave == "optimista" else
+                               'Escenario prudente: efectos pequeños y mucho ruido, parecido a lo que mostraron '
+                               'los datos reales. Hay patrón, pero es débil.') + '</p>')
 
-    paso("1", "¿Cuántas respuestas hacen falta?",
-         "Se repitió la simulación muchas veces con distintos tamaños de muestra y se contó en cuántas "
-         "el método detecta el patrón (supera la prueba de control con p &lt; 0.05).")
-    ver(g_potencia(s["curva_potencia"], s["n_real_actual"], s["n_simulado"]))
-    pot = {f["n"]: f["potencia"] for f in s["curva_potencia"]}
-    html(f'<p class="nota">Con {s["n_real_actual"]} respuestas, el patrón se detecta en el '
-         f'{100 * pot.get(s["n_real_actual"], 0):.0f} % de las simulaciones. Desde 500 se supera el 80 %. '
-         f'Se usaron {s["n_simulado"]} para tener margen y unas 250-300 respuestas por grupo.</p>')
-
-    paso("2", "¿El modelo encuentra el patrón?")
+    paso("1", "¿Qué tan preciso es el modelo?",
+         "Se compararon varios modelos con validación cruzada de 5 pliegues: el modelo se evalúa siempre "
+         "con estudiantes simulados que no vio al entrenar.")
     a, b, c = st.columns(3)
-    with a: kpi(f"{reg['r2_arbol']:+.3f}", "R² del árbol de decisión",
-                f"Control con datos barajados: máx. {reg['r2_control_max']:+.3f}")
-    with b: kpi(f"{reg['p_control']}", f"p de la prueba de control",
-                f"{reg['permutaciones']} repeticiones")
-    with c: kpi(f"{100 * cl['exactitud_balanceada']:.0f} %", "acierto balanceado en Bajo / Medio / Alto",
-                f"Al azar: {100 * cl['exactitud_balanceada_azar']:.0f} %")
+    with a: kpi(f"{100 * cl['exactitud_balanceada']:.0f} %", "acierto en el nivel de riesgo (Bajo / Medio / Alto)",
+                f"{cl['mejor']} · al azar: {100 * cl['exactitud_balanceada_azar']:.0f} %")
+    with b: kpi(f"{100 * cl['recall_alto']:.0f} %", "de los casos de riesgo alto detectados",
+                "sensibilidad en el nivel Alto")
+    with c: kpi(f"{reg['r2_mejor']:.2f}", "R² al predecir el índice (1 a 4)",
+                f"{reg['mejor']} · error medio ±{reg['mae_mejor']:.2f} puntos · p = {reg['p_control']}")
     html('<div style="height:.6rem"></div>')
-    x, y = st.columns([1.1, 1])
-    with x: ver(g_control(reg))
-    with y: ver(g_matriz(cl))
-    html('<p class="nota">El R² es bajo porque el índice depende de muchas cosas que la encuesta no mide. '
-         'Aun así, el patrón es real: el modelo supera claramente al control. La matriz muestra que '
-         'acierta más en los extremos (Bajo y Alto) que en el nivel Medio.</p>')
+    x, y = st.columns([1.15, 1])
+    with x:
+        html('<div class="texto"><b>Comparación de modelos</b></div>')
+        ver(g_modelos(reg))
+    with y:
+        html(f'<div class="texto"><b>Aciertos por nivel · {cl["mejor"]}</b></div>')
+        ver(g_matriz(cl))
+    html('<p class="nota">El árbol de decisión, que se usó con los datos reales, queda por debajo: '
+         'cuando muchos factores suman un poco cada uno, la regresión funciona mejor. '
+         'Con los datos reales conviene probar también estos modelos.</p>')
 
-    paso("3", "¿Qué factores pesan más?",
+    paso("2", "¿Qué factores pesan más?",
          "Importancia por permutación: cuánto empeora el modelo si se desordena cada factor.")
-    ver(g_importancia(s["importancia"]))
+    ver(g_importancia(e["importancia"]))
 
-    paso("4", "Patrones que se pueden mostrar a la comunidad educativa")
-    p = s["patrones"]
+    paso("3", "Patrones que se pueden mostrar a la comunidad educativa")
+    p = e["patrones"]
     escala = {"1": "1 · Nunca", "2": "2", "3": "3", "4": "4 · Siempre"}
     a, b, c = st.columns(3)
     with a:
@@ -490,32 +523,53 @@ def pag_simulacion(s):
         html('<div class="texto"><b>Actividades extracurriculares</b></div>')
         ver(g_patron(p["actividades"], "Cantidad de actividades"))
     html('<p class="nota">Porcentaje de estudiantes simulados en riesgo alto dentro de cada respuesta.</p>')
-    ver(g_niveles(s["distribucion_niveles"]))
+    ver(g_niveles(e["distribucion_niveles"]))
 
-    paso("5", "De los datos a las decisiones",
+    paso("4", "De los datos a las decisiones",
          "El modelo estima cuántos estudiantes estarían en riesgo alto si mejorara un factor de "
          "protección en todo el grupo. Nunca se aplica a un estudiante concreto.")
     grupo = st.segmented_control("Grupo", ["Total", "A", "B", "C"], default="Total",
-                                 label_visibility="collapsed")
-    ver(g_escenarios(s["escenarios"], grupo or "Total"))
-    esc = {e["nombre"]: e["pct"] for e in s["escenarios"]}
-    top = s["importancia"][0]["nombre"]
+                                 label_visibility="collapsed", key="grupo_esc")
+    ver(g_escenarios(e["escenarios"], grupo or "Total"))
+    esc = {x["nombre"]: x["pct"] for x in e["escenarios"]}
+    top = e["importancia"][0]["nombre"]
     actual, fam, comb = esc["Situación actual"], esc["Talleres para familias"], esc["Estrategia combinada"]
     html(f'<div class="decision"><b>1. Priorizar a las familias.</b> {top} es el factor que más pesa. '
          f'Talleres para familias bajarían el riesgo alto de {actual["Total"]:.1f} % a {fam["Total"]:.1f} %.</div>')
-    html(f'<div class="decision"><b>2. Empezar por el grupo C.</b> Es el grupo con más estudiantes '
-         f'en riesgo alto estimado ({actual["C"]:.1f} %): ahí la prevención llega a más personas que lo necesitan.</div>')
+    html(f'<div class="decision"><b>2. Empezar por el grupo C.</b> Es el grupo con más estudiantes en riesgo '
+         f'alto estimado ({actual["C"]:.1f} %): ahí la prevención llega a más personas que lo necesitan.</div>')
     html(f'<div class="decision"><b>3. Combinar medidas.</b> Juntas, las tres estrategias reducirían el riesgo '
          f'alto a {comb["Total"]:.1f} %, más que cualquiera por separado.</div>')
     html('<p class="nota">En la simulación, los factores causan el riesgo porque así se programaron. '
          'Con datos reales, el modelo solo muestra asociaciones: para confirmar que una medida funciona '
          'hace falta evaluarla antes y después de aplicarla.</p>')
 
+    n_pru = escs.get("prudente", {}).get("n_necesario", {}).get("n") or s["n_simulado"]
+    paso("5", "¿Cuántos datos reales hacen falta?",
+         "Se repitió la simulación 20 veces para cada tamaño de muestra, en los dos escenarios. "
+         "Para planificar se usa el escenario prudente, porque es el que más se parece a los datos reales.")
+    a, b = st.columns(2)
+    with a:
+        html('<div class="texto"><b>Detectar el patrón</b></div>')
+        ver(g_potencia(escs, s["n_real_actual"], n_pru))
+    with b:
+        html('<div class="texto"><b>Precisión del mejor modelo</b></div>')
+        ver(g_precision(escs, s["n_real_actual"], n_pru))
+    pot_pru = {f["n"]: f["potencia"] for f in escs["prudente"]["curva"]} if "prudente" in escs else {}
+    n_det = next((n for n, v in sorted(pot_pru.items()) if v >= s["objetivos"]["potencia"]), None)
+    c1, c2, c3 = st.columns(3)
+    with c1: kpi(s["n_real_actual"], "respuestas reales hoy",
+                 f"Escenario prudente: detecta el patrón el {100 * pot_pru.get(s['n_real_actual'], 0):.0f} % de las veces")
+    with c2: kpi(n_det or "—", "respuestas mínimas", "para detectar el patrón en al menos 8 de cada 10 muestras")
+    with c3: kpi(n_pru, "respuestas recomendadas",
+                 "para alcanzar el 90 % de la precisión máxima; unas 250-300 por grupo")
+
     paso("6", "Cómo se reemplaza por datos reales")
     html(f'<div class="tarjeta texto">'
-         f'<p>1. Aplicar la encuesta hasta reunir <b>al menos 500 respuestas</b> (ideal: {s["n_simulado"]}).</p>'
+         f'<p>1. Aplicar la encuesta hasta reunir <b>al menos {n_det or 500} respuestas</b> '
+         f'(recomendado: <b>{n_pru}</b>), por ejemplo en varios colegios o en varias aplicaciones.</p>'
          f'<p>2. Guardar el archivo anonimizado solo en la computadora, nunca en GitHub.</p>'
-         f'<p>3. Correr el mismo análisis con ese archivo y exportar únicamente cifras agregadas.</p>'
+         f'<p>3. Correr los mismos modelos y exportar únicamente cifras agregadas.</p>'
          f'<p>4. Revisar los cortes de nivel (Bajo &lt; {s["cortes"]["medio"]}, Alto ≥ {s["cortes"]["alto"]}).</p>'
          f'<p class="nota">Guía completa en <code>docs/REEMPLAZAR_CON_DATOS_REALES.md</code> del repositorio.</p>'
          f'</div>')
@@ -541,9 +595,10 @@ def pag_metodologia(s):
              f'<p>{s["n_simulado"]} registros generados con <code>src/simulacion.py</code> '
              f'(semilla {s["semilla"]}). Solo se usaron los nombres y escalas de las variables, nunca '
              'las respuestas reales.</p>'
-             '<p>Los efectos de cada factor se fijaron a propósito (moderados). La curva de potencia '
-             'repite la simulación 20 veces por tamaño de muestra.</p>'
-             '<p>Además del árbol, se usa un bosque aleatorio para clasificar en Bajo, Medio y Alto.</p>'
+             '<p>Dos escenarios: <b>optimista</b> (la encuesta capta bien el riesgo) y <b>prudente</b> '
+             '(efectos pequeños, como los datos reales). Los pesos de cada factor son los mismos; cambia el ruido.</p>'
+             '<p>Modelos comparados: árbol de decisión, regresión lineal y logística, gradient boosting y '
+             'bosque aleatorio, con validación cruzada de 5 pliegues y prueba de control.</p>'
              '<p>Limitaciones: un solo colegio, datos autorreportados y efectos simulados que pueden '
              'no coincidir con la realidad.</p></div>')
     if s:
