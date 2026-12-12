@@ -91,6 +91,7 @@
       },
       "clasificacion": {
         "exactitud_por_modelo": {
+          "Árbol de decisión": 0.52,
           "Bosque aleatorio": 0.693,
           "Regresión logística": 0.796
         },
@@ -98,6 +99,8 @@
         "exactitud_balanceada": 0.796,
         "exactitud_balanceada_azar": 0.341,
         "recall_alto": 0.852,
+        "recall_alto_arbol": 0.655,
+        "reglas_arbol": "|--- Apoyo familiar <= 3.50\n|   |--- Supervisión familiar <= 3.50\n|   |   |--- Pertenencia al colegio <= 3.50\n|   |   |   |--- class: Alto\n|   |   |--- Pertenencia al colegio >  3.50\n|   |   |   |--- class: Medio\n|   |--- Supervisión familiar >  3.50\n|   |   |--- Pertenencia al colegio <= 2.50\n|   |   |   |--- class: Medio\n|   |   |--- Pertenencia al colegio >  2.50\n|   |   |   |--- class: Bajo\n|--- Apoyo familiar >  3.50\n|   |--- Supervisión familiar <= 2.50\n|   |   |--- Pertenencia al colegio <= 3.50\n|   |   |   |--- class: Medio\n|   |   |--- Pertenencia al colegio >  3.50\n|   |   |   |--- class: Bajo\n|   |--- Supervisión familiar >  2.50\n|   |   |--- Ausentismo <= 1.50\n|   |   |   |--- class: Bajo\n|   |   |--- Ausentismo >  1.50\n|   |   |   |--- class: Medio\n",
         "niveles": [
           "Bajo",
           "Medio",
@@ -413,6 +416,7 @@
       },
       "clasificacion": {
         "exactitud_por_modelo": {
+          "Árbol de decisión": 0.373,
           "Bosque aleatorio": 0.404,
           "Regresión logística": 0.415
         },
@@ -420,6 +424,8 @@
         "exactitud_balanceada": 0.415,
         "exactitud_balanceada_azar": 0.351,
         "recall_alto": 0.469,
+        "recall_alto_arbol": 0.465,
+        "reglas_arbol": "|--- Edad <= 16.50\n|   |--- Supervisión familiar <= 3.50\n|   |   |--- Ausentismo <= 0.50\n|   |   |   |--- class: Bajo\n|   |   |--- Ausentismo >  0.50\n|   |   |   |--- class: Medio\n|   |--- Supervisión familiar >  3.50\n|   |   |--- Deporte <= 0.50\n|   |   |   |--- class: Bajo\n|   |   |--- Deporte >  0.50\n|   |   |   |--- class: Medio\n|--- Edad >  16.50\n|   |--- Pertenencia al colegio <= 2.50\n|   |   |--- Relación con docentes <= 2.50\n|   |   |   |--- class: Medio\n|   |   |--- Relación con docentes >  2.50\n|   |   |   |--- class: Alto\n|   |--- Pertenencia al colegio >  2.50\n|   |   |--- Bienestar emocional <= 3.50\n|   |   |   |--- class: Alto\n|   |   |--- Bienestar emocional >  3.50\n|   |   |   |--- class: Bajo\n",
         "niveles": [
           "Bajo",
           "Medio",

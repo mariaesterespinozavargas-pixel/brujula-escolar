@@ -40,7 +40,7 @@ from sklearn.model_selection import (KFold, StratifiedKFold, cross_val_predict,
                                      cross_val_score)
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeRegressor
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, export_text
 
 # ---------------------------------------------------------------------------
 # CONFIGURACIÓN
@@ -164,6 +164,8 @@ def modelos_regresion():
 def modelos_clasificacion(balanceado=True):
     cw = "balanced" if balanceado else None
     return {
+        "Árbol de decisión": DecisionTreeClassifier(max_depth=3, min_samples_leaf=10, class_weight=cw,
+                                                    random_state=SEMILLA),
         "Bosque aleatorio": RandomForestClassifier(n_estimators=300, max_depth=6, min_samples_leaf=10,
                                                    class_weight=cw, random_state=SEMILLA, n_jobs=-1),
         "Regresión logística": make_pipeline(StandardScaler(),
@@ -252,6 +254,11 @@ def analisis(d):
                           for v, m, s in zip(PREDICTORES, imp.importances_mean, imp.importances_std)],
                          key=lambda r: r["importancia"], reverse=True)
 
+    # 4c bis. El árbol de decisión completo (3 niveles), para explicarlo
+    arbol = modelos_clasificacion()["Árbol de decisión"].fit(X, niv)
+    reglas = export_text(arbol, feature_names=[NOMBRES[c] for c in PREDICTORES])
+    recall_alto_arbol = recall_score(niv, preds["Árbol de decisión"], labels=["Alto"], average="macro")
+
     # 4d. Patrones descriptivos
     act = d[ACTIVIDADES].sum(axis=1)
     patrones = {
@@ -300,6 +307,7 @@ def analisis(d):
                       "permutaciones": PERMUTACIONES_FINAL},
         "clasificacion": {"exactitud_por_modelo": ba, "mejor": mejor_cl, "exactitud_balanceada": ba[mejor_cl],
                           "exactitud_balanceada_azar": ba_azar, "recall_alto": round(float(recall_alto), 3),
+                          "recall_alto_arbol": round(float(recall_alto_arbol), 3), "reglas_arbol": reglas,
                           "niveles": niveles, "matriz_n": matriz.tolist(),
                           "matriz_pct": (matriz / matriz.sum(axis=1, keepdims=True) * 100).round(1).tolist()},
         "importancia": importancia,

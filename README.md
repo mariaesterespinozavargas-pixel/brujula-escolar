@@ -31,6 +31,7 @@ Para volver a generar los datos simulados (tarda unos 10 minutos):
 ```bash
 pip install -r requirements-analisis.txt
 python src/simulacion.py
+python src/dibujar_arbol.py   # diagramas del árbol de decisión
 ```
 
 ## Privacidad

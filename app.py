@@ -308,6 +308,21 @@ def g_modelos(reg):
     return estilo(fig, 260, marca_sim=True)
 
 
+def g_clasificadores(ex, azar):
+    nombres = ["Al azar", "Un árbol (3 niveles)", "Bosque de 300 árboles", "Regresión logística"]
+    claves = [None, "Árbol de decisión", "Bosque aleatorio", "Regresión logística"]
+    val = [azar] + [ex.get(k, 0) for k in claves[1:]]
+    colores = [EJE, ACENTO, ACENTO, "#64748B"]
+    fig = go.Figure(go.Bar(
+        y=nombres, x=[v * 100 for v in val], orientation="h", width=0.55,
+        marker=dict(color=colores, cornerradius=4), cliponaxis=False,
+        text=[f"{v * 100:.0f}%" for v in val], textposition="outside", textfont=dict(color=TEXTO),
+        hovertemplate="%{y}: %{x:.0f}% de acierto balanceado<extra></extra>"))
+    fig.update_xaxes(range=[0, 100], ticksuffix="%", title="Acierto en el nivel de riesgo")
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return estilo(fig, 300, marca_sim=True)
+
+
 def g_matriz(cl):
     niv = cl["niveles"]
     z = cl["matriz_pct"]
@@ -507,15 +522,36 @@ def pag_simulacion(s):
     with y:
         html(f'<div class="texto"><b>Aciertos por nivel · {cl["mejor"]}</b></div>')
         ver(g_matriz(cl))
-    html('<p class="nota">El árbol de decisión, que se usó con los datos reales, queda por debajo: '
-         'cuando muchos factores suman un poco cada uno, la regresión funciona mejor. '
-         'Con los datos reales conviene probar también estos modelos.</p>')
+    html('<p class="nota">Al predecir el índice (1 a 4), el árbol de decisión queda por debajo: cuando muchos '
+         'factores suman un poco cada uno, la regresión funciona mejor. Para clasificar en niveles, un bosque de '
+         'árboles recupera buena parte de esa precisión (paso 2).</p>')
 
-    paso("2", "¿Qué factores pesan más?",
+    paso("2", "Así decide el árbol de decisión",
+         "El árbol hace preguntas en orden: primero la que mejor separa los niveles de riesgo, y luego "
+         "repite en cada rama. Se puede explicar a un docente o a una familia.")
+    imagen = BASE / "assets" / f"arbol_{clave}.png"
+    a, b = st.columns([1.6, 1])
+    with a:
+        if imagen.exists():
+            st.image(str(imagen), width="stretch")
+            html('<p class="nota">◆ Datos simulados. Escala de 1 (nunca) a 4 (siempre).'
+                 + (' Con efectos pequeños, algunas ramas no tienen lógica (por ejemplo, más relación con '
+                    'docentes lleva a riesgo Alto): es una señal de que el árbol está aprendiendo ruido.'
+                    if clave == "prudente" else '') + '</p>')
+        else:
+            st.code(cl.get("reglas_arbol", ""), language=None)
+    with b:
+        ex = cl["exactitud_por_modelo"]
+        ver(g_clasificadores(ex, cl["exactitud_balanceada_azar"]))
+    html(f'<p class="nota">Un solo árbol acierta el {100 * ex.get("Árbol de decisión", 0):.0f} %: es fácil de explicar, '
+         f'pero poco preciso. Un bosque de 300 árboles que votan sube a {100 * ex.get("Bosque aleatorio", 0):.0f} %. '
+         'La regresión logística se muestra como referencia.</p>')
+
+    paso("3", "¿Qué factores pesan más?",
          "Importancia por permutación: cuánto empeora el modelo si se desordena cada factor.")
     ver(g_importancia(e["importancia"]))
 
-    paso("3", "Patrones que se pueden mostrar a la comunidad educativa")
+    paso("4", "Patrones que se pueden mostrar a la comunidad educativa")
     p = e["patrones"]
     escala = {"1": "1 · Nunca", "2": "2", "3": "3", "4": "4 · Siempre"}
     a, b, c = st.columns(3)
@@ -531,7 +567,7 @@ def pag_simulacion(s):
     html('<p class="nota">Porcentaje de estudiantes simulados en riesgo alto dentro de cada respuesta.</p>')
     ver(g_niveles(e["distribucion_niveles"]))
 
-    paso("4", "De los datos a las decisiones",
+    paso("5", "De los datos a las decisiones",
          "El modelo estima cuántos estudiantes estarían en riesgo alto si mejorara un factor de "
          "protección en todo el grupo. Nunca se aplica a un estudiante concreto.")
     grupo = st.segmented_control("Grupo", ["Total", "A", "B", "C"], default="Total",
@@ -551,7 +587,7 @@ def pag_simulacion(s):
          'hace falta evaluarla antes y después de aplicarla.</p>')
 
     n_pru = escs.get("prudente", {}).get("n_necesario", {}).get("n") or s["n_simulado"]
-    paso("5", "¿Cuántos datos reales hacen falta?",
+    paso("6", "¿Cuántos datos reales hacen falta?",
          "Se repitió la simulación 20 veces para cada tamaño de muestra, en los dos escenarios. "
          "Para planificar se usa el escenario prudente, porque es el que más se parece a los datos reales.")
     a, b = st.columns(2)
@@ -570,7 +606,7 @@ def pag_simulacion(s):
     with c3: kpi(n_pru, "respuestas recomendadas",
                  "para alcanzar el 90 % de la precisión máxima; unas 250-300 por grupo")
 
-    paso("6", "Cómo se reemplaza por datos reales")
+    paso("7", "Cómo se reemplaza por datos reales")
     html(f'<div class="tarjeta texto">'
          f'<p>1. Aplicar la encuesta hasta reunir <b>al menos {n_det or 500} respuestas</b> '
          f'(recomendado: <b>{n_pru}</b>), por ejemplo en varios colegios o en varias aplicaciones.</p>'
